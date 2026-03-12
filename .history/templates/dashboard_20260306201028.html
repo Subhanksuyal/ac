@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Nurse Rounding Alert System{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="page-title">
+                <i class="bi bi-speedometer2"></i> Dashboard
+                <span class="badge bg-secondary ms-2">{{ session.get('role') }}</span>
+            </h2>
+            <p class="text-muted">Welcome back, {{ session.get('username') }}!</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card stat-card-primary">
+                <div class="stat-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.total_nurses }}</h3>
+                    <p>Total Nurses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-success">
+                <div class="stat-icon">
+                    <i class="bi bi-person-heart"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.total_patients }}</h3>
+                    <p>Total Patients</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-info">
+                <div class="stat-icon">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.total_rounds }}</h3>
+                    <p>Total Rounds</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-warning">
+                <div class="stat-icon">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.missed_rounds }}</h3>
+                    <p>Missed Rounds</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Alerts Section -->
+    <div class="row">
+        <!-- Rounds Chart -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Rounds Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="chart-circle chart-completed">
+                                <span class="chart-number">{{ stats.completed_rounds }}</span>
+                            </div>
+                            <p class="mt-2 mb-0">Completed</p>
+                            <small class="text-muted">{{ ((stats.completed_rounds / stats.total_rounds * 100) if stats.total_rounds > 0 else 0)|round(1) }}%</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="chart-circle chart-pending">
+                                <span class="chart-number">{{ stats.pending_rounds }}</span>
+                            </div>
+                            <p class="mt-2 mb-0">Pending</p>
+                            <small class="text-muted">{{ ((stats.pending_rounds / stats.total_rounds * 100) if stats.total_rounds > 0 else 0)|round(1) }}%</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="chart-circle chart-missed">
+                                <span class="chart-number">{{ stats.missed_rounds }}</span>
+                            </div>
+                            <p class="mt-2 mb-0">Missed</p>
+                            <small class="text-muted">{{ ((stats.missed_rounds / stats.total_rounds * 100) if stats.total_rounds > 0 else 0)|round(1) }}%</small>
+                        </div>
+                    </div>
+                    <!-- Progress Bar -->
+                    {% if stats.total_rounds > 0 %}
+                    <div class="progress mt-4" style="height: 25px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {{ (stats.completed_rounds / stats.total_rounds * 100) if stats.total_rounds > 0 else 0 }}%">
+                            Completed
+                        </div>
+                        <div class="progress-bar bg-warning" role="progressbar" 
+                             style="width: {{ (stats.pending_rounds / stats.total_rounds * 100) if stats.total_rounds > 0 else 0 }}%">
+                            Pending
+                        </div>
+                        <div class="progress-bar bg-danger" role="progressbar" 
+                             style="width: {{ (stats.missed_rounds / stats.total_rounds * 100) if stats.total_rounds > 0 else 0 }}%">
+                            Missed
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Alerts -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm alerts-card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-bell"></i> Recent Alerts</h5>
+                    {% if alerts|length > 0 %}
+                    <span class="badge bg-danger">{{ alerts|length }} New</span>
+                    {% endif %}
+                </div>
+                <div class="card-body p-0">
+                    {% if alerts %}
+                    <div class="alert-list">
+                        {% for alert in alerts %}
+                        <div class="alert-item alert-item-danger">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>{{ alert.patient_name }}</strong>
+                                    <small class="d-block text-muted">Nurse: {{ alert.nurse_name }}</small>
+                                </div>
+                                <span class="badge bg-danger">Missed</span>
+                            </div>
+                            <small class="text-danger">{{ alert.scheduled_time }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center p-3">
+                        <a href="{{ url_for('alerts') }}" class="btn btn-sm btn-outline-danger">View All Alerts</a>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+                        <p class="mt-2 mb-0 text-muted">No missed rounds!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    {% if session.get('role') == 'Admin' %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('add_nurse') }}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-person-plus"></i> Add Nurse
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('add_patient') }}" class="btn btn-outline-success w-100">
+                                <i class="bi bi-person-heart"></i> Add Patient
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('schedule_round') }}" class="btn btn-outline-warning w-100">
+                                <i class="bi bi-calendar-plus"></i> Schedule Round
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{{ url_for('rounds') }}" class="btn btn-outline-info w-100">
+                                <i class="bi bi-list-task"></i> View All Rounds
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

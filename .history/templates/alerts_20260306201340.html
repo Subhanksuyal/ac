@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts - Nurse Rounding Alert System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2><i class="bi bi-exclamation-triangle"></i> Missed Rounds Alerts</h2>
+            <p class="text-muted">View all missed rounds that require attention</p>
+        </div>
+    </div>
+</div>
+
+{% if missed_rounds %}
+<!-- Alert Banner -->
+<div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <div>
+        <strong>{{ missed_rounds|length }} Missed Round(s) Detected!</strong> 
+        These rounds have passed their scheduled time and require immediate attention.
+    </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if missed_rounds %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-hash"></i> ID</th>
+                        <th><i class="bi bi-person"></i> Nurse</th>
+                        <th><i class="bi bi-person-heart"></i> Patient</th>
+                        <th><i class="bi bi-building"></i> Ward</th>
+                        <th><i class="bi bi-exclamation-triangle"></i> Risk Level</th>
+                        <th><i class="bi bi-clock"></i> Scheduled Time</th>
+                        <th><i class="bi bi-info-circle"></i> Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for round in missed_rounds %}
+                    <tr class="table-danger">
+                        <td>{{ round.id }}</td>
+                        <td>{{ round.nurse_name }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle avatar-patient me-2">{{ round.patient_name[0].upper() }}</div>
+                                {{ round.patient_name }}
+                            </div>
+                        </td>
+                        <td>{{ round.ward }}</td>
+                        <td>
+                            {% if round.risk_level == 'High' %}
+                            <span class="badge bg-danger">High</span>
+                            {% elif round.risk_level == 'Medium' %}
+                            <span class="badge bg-warning">Medium</span>
+                            {% else %}
+                            <span class="badge bg-success">Low</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-danger">{{ round.scheduled_time }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-danger">
+                                <i class="bi bi-exclamation-triangle"></i> Missed
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Summary Cards -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="alert alert-warning">
+                    <h5><i class="bi bi-people"></i> High Risk Missed</h5>
+                    <h3 class="mb-0">
+                        {% set high_risk_count = missed_rounds|selectattr('risk_level', 'equalto', 'High')|list|length %}
+                        {{ high_risk_count }}
+                    </h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="alert alert-info">
+                    <h5><i class="bi bi-people"></i> Medium Risk Missed</h5>
+                    <h3 class="mb-0">
+                        {% set medium_risk_count = missed_rounds|selectattr('risk_level', 'equalto', 'Medium')|list|length %}
+                        {{ medium_risk_count }}
+                    </h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="alert alert-success">
+                    <h5><i class="bi bi-people"></i> Low Risk Missed</h5>
+                    <h3 class="mb-0">
+                        {% set low_risk_count = missed_rounds|selectattr('risk_level', 'equalto', 'Low')|list|length %}
+                        {{ low_risk_count }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-check-circle text-success" style="font-size: 4rem;"></i>
+            <h4 class="mt-3 text-success">All Rounds Completed!</h4>
+            <p class="text-muted">No missed rounds. Great job!</p>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                <i class="bi bi-speedometer2"></i> Go to Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

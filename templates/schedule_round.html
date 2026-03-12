@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Round - Nurse Rounding Alert System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2><i class="bi bi-calendar-plus"></i> Schedule New Round</h2>
+            <p class="text-muted">Assign a nurse to a patient for rounding</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('rounds') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Rounds
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('schedule_round') }}">
+                    <div class="mb-4">
+                        <label class="form-label">Select Nurse <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                            <select class="form-select" name="nurse_id" required>
+                                <option value="">Choose a Nurse</option>
+                                {% for nurse in nurses %}
+                                <option value="{{ nurse.id }}">{{ nurse.name }} - {{ nurse.ward }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% if not nurses %}
+                        <div class="form-text text-danger">Please add nurses first!</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Select Patient <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-heart"></i></span>
+                            <select class="form-select" name="patient_id" required>
+                                <option value="">Choose a Patient</option>
+                                {% for patient in patients %}
+                                <option value="{{ patient.id }}">
+                                    {{ patient.name }} - {{ patient.ward }} 
+                                    {% if patient.risk_level == 'High' %}(High Risk){% elif patient.risk_level == 'Medium' %}(Medium Risk){% else %}(Low Risk){% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% if not patients %}
+                        <div class="form-text text-danger">Please add patients first!</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Scheduled Time <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-clock"></i></span>
+                            <input type="datetime-local" class="form-control" name="scheduled_time" required>
+                        </div>
+                        <div class="form-text">Select the date and time for this round</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Notes</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                            <textarea class="form-control" name="notes" rows="3" placeholder="Add any additional notes..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg" {% if not nurses or not patients %}disabled{% endif %}>
+                            <i class="bi bi-calendar-check"></i> Schedule Round
+                        </button>
+                        <a href="{{ url_for('rounds') }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set minimum datetime to current time
+    document.addEventListener('DOMContentLoaded', function() {
+        const datetimeInput = document.querySelector('input[name="scheduled_time"]');
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        datetimeInput.min = now.toISOString().slice(0, 16);
+    });
+</script>
+{% endblock %}
+

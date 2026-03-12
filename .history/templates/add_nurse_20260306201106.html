@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Add Nurse - Nurse Rounding Alert System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2><i class="bi bi-person-plus"></i> Add New Nurse</h2>
+            <p class="text-muted">Register a new nurse in the system</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('nurses') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Nurses
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_nurse') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" name="name" placeholder="Enter full name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" name="email" placeholder="nurse@hospital.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input type="text" class="form-control" name="phone" placeholder="+1 234 567 8900">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Ward Assignment <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-building"></i></span>
+                            <select class="form-select" name="ward" required>
+                                <option value="">Select Ward</option>
+                                <option value="Emergency">Emergency</option>
+                                <option value="ICU">ICU</option>
+                                <option value="General Ward">General Ward</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Maternity">Maternity</option>
+                                <option value="Surgery">Surgery</option>
+                                <option value="Oncology">Oncology</option>
+                                <option value="Cardiology">Cardiology</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Add Nurse
+                        </button>
+                        <a href="{{ url_for('nurses') }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

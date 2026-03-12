@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Add Patient - Nurse Rounding Alert System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2><i class="bi bi-person-plus"></i> Add New Patient</h2>
+            <p class="text-muted">Register a new patient in the system</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('patients') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Patients
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_patient') }}">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input type="text" class="form-control" name="name" placeholder="Enter full name" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Age <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                                    <input type="number" class="form-control" name="age" placeholder="Enter age" min="1" max="150" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Gender <span class="text-danger">*</span></label>
+                                <select class="form-select" name="gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Room Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-door-open"></i></span>
+                                    <input type="text" class="form-control" name="room_number" placeholder="e.g., Room 101">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ward <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-building"></i></span>
+                            <select class="form-select" name="ward" required>
+                                <option value="">Select Ward</option>
+                                <option value="Emergency">Emergency</option>
+                                <option value="ICU">ICU</option>
+                                <option value="General Ward">General Ward</option>
+                                <option value="Pediatrics">Pediatrics</option>
+                                <option value="Maternity">Maternity</option>
+                                <option value="Surgery">Surgery</option>
+                                <option value="Oncology">Oncology</option>
+                                <option value="Cardiology">Cardiology</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Risk Level <span class="text-danger">*</span></label>
+                        <div class="risk-level-selector">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="risk_level" id="risk_low" value="Low" required>
+                                <label class="form-check-label risk-low" for="risk_low">
+                                    <i class="bi bi-check-circle"></i> Low
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="risk_level" id="risk_medium" value="Medium">
+                                <label class="form-check-label risk-medium" for="risk_medium">
+                                    <i class="bi bi-exclamation-circle"></i> Medium
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="risk_level" id="risk_high" value="High">
+                                <label class="form-check-label risk-high" for="risk_high">
+                                    <i class="bi bi-exclamation-triangle"></i> High
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Add Patient
+                        </button>
+                        <a href="{{ url_for('patients') }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

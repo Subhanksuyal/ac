@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Patients - Nurse Rounding Alert System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2><i class="bi bi-person-heart"></i> Patient Management</h2>
+            <p class="text-muted">View and manage all patients in the system</p>
+        </div>
+        {% if session.get('role') == 'Admin' %}
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('add_patient') }}" class="btn btn-success">
+                <i class="bi bi-person-plus"></i> Add New Patient
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if patients %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-hash"></i> ID</th>
+                        <th><i class="bi bi-person"></i> Name</th>
+                        <th><i class="bi bi-calendar"></i> Age</th>
+                        <th><i class="bi bi-gender"></i> Gender</th>
+                        <th><i class="bi bi-building"></i> Ward</th>
+                        <th><i class="bi bi-door-open"></i> Room</th>
+                        <th><i class="bi bi-exclamation-triangle"></i> Risk Level</th>
+                        <th><i class="bi bi-calendar"></i> Added</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                    <tr>
+                        <td>{{ patient.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle avatar-patient me-2">{{ patient.name[0].upper() }}</div>
+                                {{ patient.name }}
+                            </div>
+                        </td>
+                        <td>{{ patient.age }}</td>
+                        <td>{{ patient.gender }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ patient.ward }}</span>
+                        </td>
+                        <td>{{ patient.room_number or 'N/A' }}</td>
+                        <td>
+                            {% if patient.risk_level == 'High' %}
+                            <span class="badge bg-danger">High</span>
+                            {% elif patient.risk_level == 'Medium' %}
+                            <span class="badge bg-warning">Medium</span>
+                            {% else %}
+                            <span class="badge bg-success">Low</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ patient.created_at[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-person-heart text-muted" style="font-size: 4rem;"></i>
+            <h4 class="mt-3 text-muted">No Patients Found</h4>
+            <p class="text-muted">Add your first patient to get started</p>
+            {% if session.get('role') == 'Admin' %}
+            <a href="{{ url_for('add_patient') }}" class="btn btn-success">
+                <i class="bi bi-person-plus"></i> Add Patient
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

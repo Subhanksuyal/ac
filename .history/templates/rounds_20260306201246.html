@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Rounds - Nurse Rounding Alert System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2><i class="bi bi-calendar-check"></i> Round Management</h2>
+            <p class="text-muted">View and manage all scheduled rounds</p>
+        </div>
+        {% if session.get('role') == 'Admin' %}
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('schedule_round') }}" class="btn btn-warning">
+                <i class="bi bi-calendar-plus"></i> Schedule New Round
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        {% if rounds %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><i class="bi bi-hash"></i> ID</th>
+                        <th><i class="bi bi-person"></i> Nurse</th>
+                        <th><i class="bi bi-person-heart"></i> Patient</th>
+                        <th><i class="bi bi-building"></i> Ward</th>
+                        <th><i class="bi bi-exclamation-triangle"></i> Risk</th>
+                        <th><i class="bi bi-clock"></i> Scheduled Time</th>
+                        <th><i class="bi bi-info-circle"></i> Status</th>
+                        <th><i class="bi bi-check-circle"></i> Completed At</th>
+                        <th><i class="bi bi-gear"></i> Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for round in rounds %}
+                    <tr class="{% if round.status == 'Missed' %}table-danger{% elif round.status == 'Completed' %}table-success{% endif %}">
+                        <td>{{ round.id }}</td>
+                        <td>{{ round.nurse_name }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle avatar-patient me-2">{{ round.patient_name[0].upper() }}</div>
+                                {{ round.patient_name }}
+                            </div>
+                        </td>
+                        <td>{{ round.patient_ward }}</td>
+                        <td>
+                            {% if round.risk_level == 'High' %}
+                            <span class="badge bg-danger">High</span>
+                            {% elif round.risk_level == 'Medium' %}
+                            <span class="badge bg-warning">Medium</span>
+                            {% else %}
+                            <span class="badge bg-success">Low</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small>{{ round.scheduled_time }}</small>
+                        </td>
+                        <td>
+                            {% if round.status == 'Pending' %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif round.status == 'Completed' %}
+                            <span class="badge bg-success">Completed</span>
+                            {% else %}
+                            <span class="badge bg-danger">Missed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if round.completed_at %}
+                            <small>{{ round.completed_at }}</small>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if round.status == 'Pending' %}
+                            <a href="{{ url_for('complete_round', round_id=round.id) }}" 
+                               class="btn btn-sm btn-success"
+                               onclick="return confirm('Mark this round as completed?')">
+                                <i class="bi bi-check-lg"></i> Complete
+                            </a>
+                            {% else %}
+                            <span class="text-muted"><i class="bi bi-dash"></i></span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-calendar-check text-muted" style="font-size: 4rem;"></i>
+            <h4 class="mt-3 text-muted">No Rounds Scheduled</h4>
+            <p class="text-muted">Schedule your first round to get started</p>
+            {% if session.get('role') == 'Admin' %}
+            <a href="{{ url_for('schedule_round') }}" class="btn btn-warning">
+                <i class="bi bi-calendar-plus"></i> Schedule Round
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
